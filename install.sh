@@ -22,7 +22,7 @@ if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
 fi
 
 echo "[1/6] Backing up current user configuration..."
-#"$ROOT/scripts/backup-config.sh"
+"$ROOT/scripts/backup-config.sh"
 
 echo "[2/6] Installing Debian packages..."
 sudo apt update

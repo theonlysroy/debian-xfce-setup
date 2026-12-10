@@ -1,14 +1,22 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-app_name="librewolf"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/helper.sh
+source "$SCRIPT_DIR/../lib/helper.sh"
+
+app_name="LibreWolf"
 app_exec="librewolf"
 
 app_install() {
-  if command -v "$app_exec" >/dev/null 2>&1; then
-    log "$app_exec is installed"
+  if app_exists "$app_exec"; then
     return
   fi
 
-  sudo extrepo enable $app_exec && sudo extrepo update $app_exec
-  apt_install $app_exec
+  sudo extrepo enable librewolf
+  sudo extrepo update librewolf
+  apt_install "$app_exec"
+  log "Installed: $app_name"
 }
+
+app_install

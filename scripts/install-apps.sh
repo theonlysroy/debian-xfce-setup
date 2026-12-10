@@ -6,13 +6,16 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 APPS_DIR="$PROJECT_DIR/apps"
 
+# shellcheck source=../lib/helper.sh
+source "$PROJECT_DIR/lib/helper.sh"
+
 # find all application install scripts
 shopt -s nullglob
 app_scripts=("$APPS_DIR"/*.sh)
 
-if ((${#app_scripts[@} -eq 0)); then
+if ((${#app_scripts[@]} == 0)); then
   logError "No application installers found in: $APPS_DIR"
-  exit 0
+  exit 1
 fi
 
 # Display application names
@@ -25,10 +28,11 @@ done
 # ask for confirmation before installing
 confirm_install() {
   local count="$1"
+  local answer
 
   printf '\n'
   log "You are about to install $count application(s)."
-  ask "Continue? [y/N]: " answer
+  answer=$(ask "Continue? [y/N]: ")
 
   [[ "$answer" =~ ^[Yy]$ ]]
 }
@@ -42,7 +46,7 @@ select_all() {
 select_interactively() {
   if ! command -v fzf >/dev/null 2>&1; then
     logError "fzf is not installed."
-    printf $'Install it using: \033[1;35m sudo apt install -y fzf\033[0m'
+    printf $'Install it using: \033[1;35m sudo apt install -y fzf\033[0m\n'
     exit 1
   fi
 
@@ -55,7 +59,7 @@ select_interactively() {
   local selected
 
   selected=$(
-    printf '%s\n' "${app_name[@]}" |
+    printf '%s\n' "${app_names[@]}" |
       fzf \
         --multi \
         --height=80% \
@@ -64,22 +68,22 @@ select_interactively() {
         --prompt="Applications > " \
         --header="TAB: select | CTRL+A: all | CTRL+D: none | ENTER: install" \
         --bind="ctrl-a:select-all,ctrl-d:deselect-all"
-   ) || {
-     logError "Selection cancelled"
-      exit 0
-   }
+  ) || {
+    logError "Selection cancelled"
+    exit 0
+  }
 
-    if [[ -z "$selected" ]]; then
-      logError "No applications selected."
-      exit 0
-    fi
+  if [[ -z "$selected" ]]; then
+    logError "No applications selected."
+    exit 0
+  fi
 
-    selected_scripts=()
+  selected_scripts=()
 
-    while IFS= read -r app; do
-      [[ -z "$app" ]] && continue
-      selected_scripts+=("$APPS_DIR/$app.sh")
-    done <<< "$selected"
+  while IFS= read -r app; do
+    [[ -z "$app" ]] && continue
+    selected_scripts+=("$APPS_DIR/$app.sh")
+  done <<<"$selected"
 }
 
 # Decide whether to install all or select interactively
@@ -91,7 +95,7 @@ else
   select_interactively
 fi
 
-if ! confirm_isntall "${#selected_scripts[@]}"; then
+if ! confirm_install "${#selected_scripts[@]}"; then
   logError "Installation aborted"
   exit 0
 fi
@@ -106,7 +110,7 @@ failed=()
 for script in "${selected_scripts[@]}"; do
   app="$(basename "$script" .sh)"
 
-  log '\n'
+  printf '\n'
   log "==========================="
   log "Installing: $app"
   log "==========================="
@@ -116,11 +120,11 @@ for script in "${selected_scripts[@]}"; do
     log "Success: $app"
   else
     failed+=("$app")
-    log "Failed: $app"
+    logError "Failed: $app"
   fi
 done
 
-log '\n'
+printf '\n'
 log "==========================="
 log "Installation summary"
 log "==========================="
@@ -128,13 +132,11 @@ log "==========================="
 log "Successful: ${#successful[@]}"
 log "Failed: ${#failed[@]}"
 
-if ((${#failed[@]} -gt 0)); then
-  log '\n'
-  log "Failed applications: "
-  log "${failed[@]}"
+if ((${#failed[@]} > 0)); then
+  printf '\n'
+  logError "Failed applications: ${failed[*]}"
   exit 1
 fi
 
-log '\n'
-log "All selected applications installed successfully.
-
+printf '\n'
+log "All selected applications installed successfully."

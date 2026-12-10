@@ -1,26 +1,29 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG_DIR="$HOME/.config"
 REPO_DIR="$ROOT/config"
+
 APP_DIRS=(
-    alacritty
-    rofi
-    fish
-    vim
-    tmux
-    fastfetch
+  alacritty
+  rofi
+  fish
+  tmux
+  fastfetch
 )
 
 # Create config directories
-if (( ${#APP_DIRS[@]} > 0 )); then
-    printf 'Creating directories:\n'
+if ((${#APP_DIRS[@]} > 0)); then
+  printf 'Creating directories:\n'
 
-    for dir in "${dirs[@]}"; do
-        printf '  %s\n' "$dir"
-        mkdir -p "$CONFIG_DIR/$dir"
-    done
+  for dir in "${APP_DIRS[@]}"; do
+    printf '  %s\n' "$CONFIG_DIR/$dir"
+    mkdir -p "$CONFIG_DIR/$dir"
+  done
 else
-    echo "No directories to create"
+  echo "No directories to create"
 fi
 
 # Alacritty
