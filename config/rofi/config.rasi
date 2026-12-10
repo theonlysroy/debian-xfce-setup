@@ -1,0 +1,63 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    drun-display-format: "{name}";
+    matching: "fuzzy";
+    sort: true;
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+}
+
+* {
+    bg: #1e1e2e;
+    bg-alt: #313244;
+    fg: #cdd6f4;
+    muted: #a6adc8;
+    accent: #fab387;
+    border: #fab387;
+    background-color: @bg;
+    text-color: @fg;
+}
+
+window {
+    width: 42%;
+    border: 2px;
+    border-color: @border;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+mainbox {
+    spacing: 12px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border-radius: 8px;
+    padding: 10px;
+    children: [ prompt, entry ];
+    spacing: 10px;
+}
+
+prompt { text-color: @accent; }
+entry { placeholder: "Search applications…"; }
+
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: true;
+    scrollbar: false;
+    spacing: 4px;
+}
+
+element {
+    padding: 8px;
+    border-radius: 7px;
+}
+
+element selected {
+    background-color: @accent;
+    text-color: #1e1e2e;
+}
